@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { FileText, Briefcase, Zap, RotateCcw, AlertCircle, Sparkles } from 'lucide-react';
+import { FileText, Briefcase, Zap, RotateCcw, AlertCircle, Sparkles, Wand2, BarChart3 } from 'lucide-react';
 
 import Header from './components/layout/Header';
 import Footer from './components/layout/Footer';
@@ -8,6 +8,7 @@ import Card from './components/ui/Card';
 import Button from './components/ui/Button';
 import TextAreaInput from './components/inputs/TextAreaInput';
 import ResultsPanel from './components/results/ResultsPanel';
+import ResumeBuilder from './components/builder/ResumeBuilder';
 
 import { useAtsAnalyzer } from './hooks/useAtsAnalyzer';
 import { useLocalStorage } from './hooks/useLocalStorage';
@@ -83,10 +84,36 @@ function Hero() {
   );
 }
 
+// ── Tab Switcher ──────────────────────────────────────────────────────────────
+function TabSwitcher({ activeTab, onTabChange }) {
+  const tabs = [
+    { id: 'analyzer', label: 'ATS Analyzer',   icon: <BarChart3 className="w-4 h-4" /> },
+    { id: 'builder',  label: 'Resume Builder', icon: <Wand2 className="w-4 h-4" />, badge: 'NEW' },
+  ];
+  return (
+    <div className="flex items-center justify-center mb-8">
+      <div className="flex p-1 rounded-2xl bg-[#16162a] border border-[#2A2A4A] gap-1">
+        {tabs.map((tab) => (
+          <button key={tab.id} onClick={() => onTabChange(tab.id)}
+            className={['relative flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60',
+              activeTab === tab.id ? 'bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg shadow-blue-900/30' : 'text-slate-400 hover:text-white hover:bg-white/5',
+            ].join(' ')}
+            aria-selected={activeTab === tab.id}
+          >
+            {tab.icon}{tab.label}
+            {tab.badge && <span className="px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-purple-500/30 text-purple-300 border border-purple-500/40">{tab.badge}</span>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── Main App ─────────────────────────────────────────────────────────────────
 export default function App() {
-  const [resumeText, setResumeText]  = useLocalStorage(LOCAL_STORAGE_KEYS.RESUME, '');
-  const [jobDescText, setJobDescText] = useLocalStorage(LOCAL_STORAGE_KEYS.JOB_DESC, '');
+  const [activeTab, setActiveTab]       = useState('analyzer');
+  const [resumeText, setResumeText]     = useLocalStorage(LOCAL_STORAGE_KEYS.RESUME, '');
+  const [jobDescText, setJobDescText]   = useLocalStorage(LOCAL_STORAGE_KEYS.JOB_DESC, '');
   const [resumeError, setResumeError]   = useState('');
   const [jobDescError, setJobDescError] = useState('');
 
@@ -146,7 +173,21 @@ export default function App() {
 
       <main className="relative z-10 flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <Hero />
+        <TabSwitcher activeTab={activeTab} onTabChange={setActiveTab} />
 
+        {/* ── Resume Builder Tab ── */}
+        <AnimatePresence mode="wait">
+          {activeTab === 'builder' && (
+            <motion.div key="builder" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.3 }}>
+              <ResumeBuilder initialJD={jobDescText} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── ATS Analyzer Tab ── */}
+        <AnimatePresence mode="wait">
+          {activeTab === 'analyzer' && (
+            <motion.div key="analyzer" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -16 }} transition={{ duration: 0.3 }}>
         {/* Input + Results layout */}
         <div className="grid grid-cols-1 xl:grid-cols-[1fr_420px] gap-6">
 
@@ -313,6 +354,9 @@ export default function App() {
 
         {/* How it works section */}
         <HowItWorks />
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
       <Footer />

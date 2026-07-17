@@ -7,6 +7,7 @@ import Footer from './components/layout/Footer';
 import Card from './components/ui/Card';
 import Button from './components/ui/Button';
 import TextAreaInput from './components/inputs/TextAreaInput';
+import ResumeInput from './components/inputs/ResumeInput';
 import ResultsPanel from './components/results/ResultsPanel';
 import ResumeBuilder from './components/builder/ResumeBuilder';
 
@@ -194,14 +195,9 @@ export default function App() {
           {/* ── Left column: Inputs ─────────────────────────────── */}
           <div className="flex flex-col gap-6">
             <Card glow>
-              <TextAreaInput
-                id="resume-input"
-                label="Your Resume"
+              <ResumeInput
                 value={resumeText}
-                onChange={(e) => setResumeText(e.target.value)}
-                placeholder="Paste your full resume text here…&#10;&#10;Include your work experience, skills, education, and any other relevant sections."
-                rows={14}
-                icon={<FileText className="w-4 h-4" />}
+                onChange={(text) => setResumeText(text)}
                 error={resumeError}
               />
             </Card>
